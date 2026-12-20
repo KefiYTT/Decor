@@ -1,41 +1,33 @@
-<!-- Win7 Decorator PRO — сохраните как decorator.hta и запустите двойным кликом -->
+<!-- Win7 Decorator PRO — сохраните как decor.hta, кодировка UTF-8 -->
 <html>
 <head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <title>Win7 Decorator PRO</title>
 <HTA:APPLICATION ID="oApp" APPLICATIONNAME="Win7DecoratorPRO"
  BORDER="thin" CAPTION="yes" SCROLL="no" SINGLEINSTANCE="yes" WINDOWSTATE="normal"/>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    width:420px; height:540px; overflow:hidden;
+  body { width:420px; height:540px; overflow:hidden;
     font-family:'Segoe UI', Arial;
     background: linear-gradient(160deg,#0a1628 0%,#123c6b 40%,#1e5c9e 70%,#3a8fd9 100%);
-    color:#eaf4ff;
-  }
-  /* ---- Шапка ---- */
+    color:#eaf4ff; }
   #header { padding:14px 0 6px; text-align:center;
     background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0)); }
   #header h1 { font-size:20px; text-shadow:0 0 12px #7ec8ff; letter-spacing:1px; }
   #header .sub { font-size:11px; color:#9fc8ee; }
-  /* ---- Часы ---- */
   #clockbar { text-align:center; margin:6px 0 10px; }
   #clock { font-size:30px; font-weight:bold; text-shadow:0 0 10px #6ec6ff; }
   #date { font-size:12px; color:#a9cdef; }
-  /* ---- Вкладки ---- */
   #tabs { display:flex; margin:0 12px; }
-  .tab { flex:1; text-align:center; padding:7px 0; font-size:12px;
+  .tab { flex:1; text-align:center; padding:7px 0; font-size:11px;
     background:rgba(255,255,255,.08); color:#b9d9f2; cursor:pointer;
     border-radius:6px 6px 0 0; margin-right:3px; }
   .tab.active { background:rgba(255,255,255,.22); color:#fff; font-weight:bold;
     box-shadow:0 -2px 8px rgba(110,198,255,.4); }
-  /* ---- Страницы ---- */
   .page { display:none; margin:0 12px; height:330px; overflow:auto;
     background:rgba(10,25,45,.55); border:1px solid rgba(126,200,255,.35);
     border-radius:0 8px 8px 8px; padding:14px; }
   .page.active { display:block; }
-  .page::-webkit-scrollbar { width:8px; }
-  .page::-webkit-scrollbar-thumb { background:#3a8fd9; border-radius:4px; }
-  /* ---- Кнопки ---- */
   .btn { display:block; width:100%; margin:7px 0; padding:10px;
     background:linear-gradient(180deg,#4a9fe8,#2a6fb5); color:#fff;
     border:1px solid #6ec6ff; border-radius:6px; font-size:13px;
@@ -43,7 +35,6 @@
   .btn:hover { background:linear-gradient(180deg,#6ab6f5,#3a83c9);
     box-shadow:0 0 10px rgba(110,198,255,.5); }
   .btn:active { transform:scale(.98); }
-  /* ---- Прочее ---- */
   input, textarea { background:rgba(255,255,255,.92); color:#123; border:none;
     border-radius:5px; padding:8px; font-family:'Segoe UI'; width:100%; margin:5px 0; }
   textarea { height:150px; resize:none; font-size:13px; }
@@ -61,7 +52,6 @@
 </style>
 
 <script language="VBScript">
-  ' --- Смена обоев через реестр ---
   Sub ChangeWallpaper()
     Dim fso, fld, f, path, img, count
     Set fso = CreateObject("Scripting.FileSystemObject")
@@ -95,10 +85,10 @@
   End Sub
 
   Sub ShowSysInfo()
+    Dim c, o, x
     Set wmi = GetObject("winmgmts:\\.\root\cimv2")
     Set cpus = wmi.ExecQuery("Select * From Win32_Processor")
     Set oss  = wmi.ExecQuery("Select * From Win32_OperatingSystem")
-    Dim c, o
     For Each x In cpus : c = x.Name & " (" & x.NumberOfLogicalProcessors & " поток.)" : Next
     For Each x In oss  : o = x.Caption & ", RAM свободно: " & Int(x.FreePhysicalMemory/1024) & " МБ" : Next
     document.getElementById("sysinfo").innerHTML = _
@@ -109,7 +99,6 @@
 </script>
 
 <script language="JavaScript">
-  // ---------- Вкладки ----------
   function showTab(id, btn) {
     var pages = document.getElementsByClassName("page");
     for (var i=0;i<pages.length;i++) pages[i].className = "page";
@@ -118,7 +107,6 @@
     for (var i=0;i<tabs.length;i++) tabs[i].className = "tab";
     btn.className = "tab active";
   }
-  // ---------- Часы ----------
   var DAYS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
   function tick(){
     var d=new Date(), z=function(n){return ("0"+n).slice(-2);};
@@ -127,7 +115,6 @@
     document.getElementById("clock2").innerHTML=z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds());
     setTimeout(tick,1000);
   }
-  // ---------- Калькулятор ----------
   var expr="";
   function calcKey(k){
     if(k==="="){ try{ expr=eval(expr).toString(); }catch(e){ expr="ошибка"; } }
@@ -135,11 +122,9 @@
     else { expr+=k; }
     document.getElementById("calcdisp").innerHTML=expr||"0";
   }
-  // ---------- Цитаты ----------
   var quotes=[
     "Программист — это машина по превращению кофе в код.",
     "Работает — не трогай. Золотое правило IT.",
-    "Лучший способ предсказать будущее — написать его.",
     "Windows 7 жива, пока мы её помним.",
     "Сначала было слово... и оно было багом.",
     "Не бойся медленного прогресса — бойся простоя.",
@@ -148,7 +133,6 @@
   function newQuote(){
     document.getElementById("quote").innerHTML="«"+quotes[Math.floor(Math.random()*quotes.length)]+"»";
   }
-  // ---------- Блокнот-заметки (сохранение в файл через fso) ----------
   function saveNote(){
     try{
       var fso=new ActiveXObject("Scripting.FileSystemObject");
@@ -156,7 +140,7 @@
       var f=fso.CreateTextFile(sh.SpecialFolders("MyDocuments")+"\\decorator_note.txt",true);
       f.Write(document.getElementById("note").value);
       f.Close();
-      document.getElementById("noteMsg").innerHTML="✔ Сохранено в Документы\\decorator_note.txt";
+      document.getElementById("noteMsg").innerHTML="Сохранено в Документы\\decorator_note.txt";
     }catch(e){ document.getElementById("noteMsg").innerHTML="Ошибка сохранения"; }
   }
   function loadNote(){
@@ -171,26 +155,23 @@
       }
     }catch(e){}
   }
-  // ---------- Псевдо-«погода» (локальная, без интернета) ----------
   function fakeWeather(){
-    var t=[-15,-10,-5,0,5,10,15,20,25], h=["Ясно ☀","Облачно ☁","Дождь 🌧","Снег ❄","Гроза ⛈"];
+    var t=[-15,-10,-5,0,5,10,15,20,25], h=["Ясно","Облачно","Дождь","Снег","Гроза"];
     var d=new Date();
     var seed=d.getDate()+d.getMonth()*31;
     var temp=t[seed%t.length], w=h[seed%h.length];
     document.getElementById("weather").innerHTML=
-      "<b>Погода по настроению системы 🙂</b><br>Температура: <b>"+temp+"°C</b><br>"+w+
+      "<b>Погода по настроению системы</b><br>Температура: <b>"+temp+"°C</b><br>"+w+
       "<br><span style='font-size:10px;color:#7fa8cc'>(шутка-генератор, без интернета)</span>";
   }
-  // ---------- Таймер-будильник ----------
   function setTimer(){
     var m=parseInt(document.getElementById("timerMin").value);
     if(isNaN(m)||m<=0){ document.getElementById("timerMsg").innerHTML="Введи минуты!"; return; }
-    document.getElementById("timerMsg").innerHTML="⏳ Таймер на "+m+" мин запущен...";
+    document.getElementById("timerMsg").innerHTML="Таймер на "+m+" мин запущен...";
     setTimeout(function(){
-      document.getElementById("timerMsg").innerHTML="🔔 ВРЕМЯ ВЫШЛО!";
-      try{ CreateObject("WScript.Shell").Run("cmd /c echo \a"); }catch(e){}
-      try{ new ActiveXObject("WScript.Shell").Run("msn grf"); }catch(e){}
-      try{ var sh=new ActiveXObject("WScript.Shell"); sh.Run("cmd /c msg * ВРЕМЯ ВЫШЛО!",0,false);}catch(e){}
+      document.getElementById("timerMsg").innerHTML="ВРЕМЯ ВЫШЛО!";
+      try{ var sh=new ActiveXObject("WScript.Shell");
+        sh.Run("cmd /c msg * ВРЕМЯ ВЫШЛО!",0,false); }catch(e){}
     }, m*60*1000);
   }
   window.resizeTo(420,560);
@@ -199,7 +180,7 @@
 <body onload="tick(); newQuote(); loadNote(); fakeWeather();">
 
 <div id="header">
-  <h1>❖ Win7 Decorator PRO ❖</h1>
+  <h1>Win7 Decorator PRO</h1>
   <div class="sub">украшаем и оживляем старушку</div>
 </div>
 
@@ -209,19 +190,19 @@
 </div>
 
 <div id="tabs">
-  <div class="tab active" onclick="showTab('main',this)">🏠 Главная</div>
-  <div class="tab" onclick="showTab('wall',this)">🖼 Обои</div>
-  <div class="tab" onclick="showTab('tools',this)">🛠 Инструменты</div>
-  <div class="tab" onclick="showTab('fun',this)">🎲 Развлечения</div>
-  <div class="tab" onclick="showTab('sys',this)">💻 Система</div>
+  <div class="tab active" onclick="showTab('main',this)">Главная</div>
+  <div class="tab" onclick="showTab('wall',this)">Обои</div>
+  <div class="tab" onclick="showTab('tools',this)">Инструменты</div>
+  <div class="tab" onclick="showTab('fun',this)">Развлечения</div>
+  <div class="tab" onclick="showTab('sys',this)">Система</div>
 </div>
 
 <!-- ГЛАВНАЯ -->
 <div id="main" class="page active">
   <div class="quote" id="quote"></div>
-  <button class="btn" onclick="newQuote()">🔄 Другая цитата</button>
+  <button class="btn" onclick="newQuote()">Другая цитата</button>
   <textarea id="note" placeholder="Мои заметки..."></textarea>
-  <button class="btn" onclick="saveNote()">💾 Сохранить заметку</button>
+  <button class="btn" onclick="saveNote()">Сохранить заметку</button>
   <div id="noteMsg" style="font-size:11px;color:#9fc8ee;"></div>
 </div>
 
@@ -230,19 +211,19 @@
   <p style="font-size:12px;color:#a9cdef;">
     Положите картинки .jpg в папку <b>Документы\Wallpapers</b>
   </p>
-  <button class="btn" onclick="ChangeWallpaper">🎲 Случайные обои</button>
-  <button class="btn" onclick="RunProg 'explorer shell:MyDocumentsFolder'">📂 Открыть папку Документы</button>
-  <button class="btn" onclick="RunProg 'mspaint'">🎨 Отрисовать свои обои в Paint</button>
+  <button class="btn" onclick="ChangeWallpaper" language="VBScript">Случайные обои</button>
+  <button class="btn" onclick="RunProg 'explorer shell:MyDocumentsFolder'" language="VBScript">Открыть папку Документы</button>
+  <button class="btn" onclick="RunProg 'mspaint'" language="VBScript">Нарисовать обои в Paint</button>
 </div>
 
 <!-- ИНСТРУМЕНТЫ -->
 <div id="tools" class="page">
-  <button class="btn" onclick="RunProg 'notepad'">📝 Блокнот</button>
-  <button class="btn" onclick="RunProg 'calc'">🧮 Калькулятор Windows</button>
-  <button class="btn" onclick="RunProg 'cmd'">⌨ Командная строка</button>
-  <button class="btn" onclick="RunProg 'control'">⚙ Панель управления</button>
-  <button class="btn" onclick="RunProg 'taskmgr'">📊 Диспетчер задач</button>
-  <button class="btn" onclick="RunProg 'cleanmgr'">🧹 Очистка диска</button>
+  <button class="btn" onclick="RunProg 'notepad'" language="VBScript">Блокнот</button>
+  <button class="btn" onclick="RunProg 'calc'" language="VBScript">Калькулятор Windows</button>
+  <button class="btn" onclick="RunProg 'cmd'" language="VBScript">Командная строка</button>
+  <button class="btn" onclick="RunProg 'control'" language="VBScript">Панель управления</button>
+  <button class="btn" onclick="RunProg 'taskmgr'" language="VBScript">Диспетчер задач</button>
+  <button class="btn" onclick="RunProg 'cleanmgr'" language="VBScript">Очистка диска</button>
 </div>
 
 <!-- РАЗВЛЕЧЕНИЯ -->
@@ -261,22 +242,22 @@
   </div>
   <hr style="border-color:#2a5a8b;margin:12px 0">
   <div id="weather"></div>
-  <button class="btn" onclick="fakeWeather()">🎲 Обновить погоду</button>
+  <button class="btn" onclick="fakeWeather()">Обновить погоду</button>
   <hr style="border-color:#2a5a8b;margin:12px 0">
   <input id="timerMin" type="text" placeholder="Таймер: минуты (например 5)">
-  <button class="btn" onclick="setTimer()">⏰ Запустить таймер</button>
+  <button class="btn" onclick="setTimer()">Запустить таймер</button>
   <div id="timerMsg" style="font-size:12px;color:#ffd966;"></div>
   <div id="clock2" style="text-align:center;font-size:16px;color:#a9cdef;margin-top:8px;"></div>
 </div>
 
 <!-- СИСТЕМА -->
 <div id="sys" class="page" style="text-align:center;">
-  <button class="btn" onclick="ShowSysInfo">🔍 Показать информацию о ПК</button>
+  <button class="btn" onclick="ShowSysInfo" language="VBScript">Показать информацию о ПК</button>
   <div class="info" id="sysinfo">Нажмите кнопку выше...</div>
-  <button class="btn" onclick="RunProg 'dxdiag'">🎮 Диагностика DirectX</button>
-  <button class="btn" onclick="RunProg 'winver'">ℹ Версия Windows</button>
+  <button class="btn" onclick="RunProg 'dxdiag'" language="VBScript">Диагностика DirectX</button>
+  <button class="btn" onclick="RunProg 'winver'" language="VBScript">Версия Windows</button>
 </div>
 
-<div class="foot">Win7 Decorator PRO • сделано с ❤ для Windows 7</div>
+<div class="foot">Win7 Decorator PRO • сделано с любовью для Windows 7</div>
 </body>
 </html>
