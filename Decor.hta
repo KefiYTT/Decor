@@ -1,4 +1,4 @@
-<!-- Win7 Decorator PRO — сохраните как decor.hta, кодировка UTF-8 -->
+<!-- Win7 Decorator PRO v2 (только JavaScript) -->
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -34,7 +34,6 @@
     font-family:'Segoe UI'; cursor:pointer; text-shadow:0 1px 2px #123; }
   .btn:hover { background:linear-gradient(180deg,#6ab6f5,#3a83c9);
     box-shadow:0 0 10px rgba(110,198,255,.5); }
-  .btn:active { transform:scale(.98); }
   input, textarea { background:rgba(255,255,255,.92); color:#123; border:none;
     border-radius:5px; padding:8px; font-family:'Segoe UI'; width:100%; margin:5px 0; }
   textarea { height:150px; resize:none; font-size:13px; }
@@ -51,54 +50,10 @@
   .foot { text-align:center; font-size:10px; color:#7fa8cc; margin-top:8px; }
 </style>
 
-<script language="VBScript">
-  Sub ChangeWallpaper()
-    Dim fso, fld, f, path, img, count
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    Set sh  = CreateObject("WScript.Shell")
-    path = sh.SpecialFolders("MyDocuments") & "\Wallpapers"
-    If Not fso.FolderExists(path) Then
-      MsgBox "Создайте папку Документы\Wallpapers и положите туда картинки .jpg", 48, "Win7 Decorator"
-      Exit Sub
-    End If
-    Set fld = fso.GetFolder(path)
-    Dim list() : ReDim list(fld.Files.Count - 1)
-    count = 0
-    For Each f In fld.Files
-      If LCase(Right(f.Name,4))=".jpg" Or LCase(Right(f.Name,4))=".bmp" _
-         Or LCase(Right(f.Name,5))=".jpeg" Then
-        list(count) = f.Path : count = count + 1
-      End If
-    Next
-    If count = 0 Then
-      MsgBox "В папке Wallpapers нет подходящих картинок!", 48, "Win7 Decorator"
-      Exit Sub
-    End If
-    Randomize
-    img = list(Int(Rnd * count))
-    sh.Run "cmd /c reg add ""HKCU\Control Panel\Desktop"" /v Wallpaper /t REG_SZ /d """ & img & """ /f", 0, False
-    sh.Run "cmd /c RUNDLL32.EXE user32.dll,UpdatePerUserSystemParameters", 0, False
-  End Sub
-
-  Sub RunProg(prog)
-    CreateObject("WScript.Shell").Run prog
-  End Sub
-
-  Sub ShowSysInfo()
-    Dim c, o, x
-    Set wmi = GetObject("winmgmts:\\.\root\cimv2")
-    Set cpus = wmi.ExecQuery("Select * From Win32_Processor")
-    Set oss  = wmi.ExecQuery("Select * From Win32_OperatingSystem")
-    For Each x In cpus : c = x.Name & " (" & x.NumberOfLogicalProcessors & " поток.)" : Next
-    For Each x In oss  : o = x.Caption & ", RAM свободно: " & Int(x.FreePhysicalMemory/1024) & " МБ" : Next
-    document.getElementById("sysinfo").innerHTML = _
-      "<b>Процессор:</b> " & c & "<br><b>Система:</b> " & o & _
-      "<br><b>Компьютер:</b> " & CreateObject("WScript.Network").ComputerName & _
-      "<br><b>Пользователь:</b> " & CreateObject("WScript.Network").UserName
-  End Sub
-</script>
-
 <script language="JavaScript">
+  var sh = new ActiveXObject("WScript.Shell");
+  var fso = new ActiveXObject("Scripting.FileSystemObject");
+
   function showTab(id, btn) {
     var pages = document.getElementsByClassName("page");
     for (var i=0;i<pages.length;i++) pages[i].className = "page";
@@ -107,6 +62,7 @@
     for (var i=0;i<tabs.length;i++) tabs[i].className = "tab";
     btn.className = "tab active";
   }
+
   var DAYS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
   function tick(){
     var d=new Date(), z=function(n){return ("0"+n).slice(-2);};
@@ -115,13 +71,49 @@
     document.getElementById("clock2").innerHTML=z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds());
     setTimeout(tick,1000);
   }
+
+  function runProg(p){ sh.Run(p); }
+
+  function changeWallpaper(){
+    var path = sh.SpecialFolders("MyDocuments") + "\\Wallpapers";
+    if(!fso.FolderExists(path)){
+      alert("Создайте папку Документы\\Wallpapers и положите туда картинки .jpg");
+      return;
+    }
+    var fld = fso.GetFolder(path), list = [], e = new Enumerator(fld.Files);
+    for(; !e.atEnd(); e.moveNext()){
+      var f = e.item(), n = f.Name.toLowerCase();
+      if(n.indexOf(".jpg")>0 || n.indexOf(".jpeg")>0 || n.indexOf(".bmp")>0) list.push(f.Path);
+    }
+    if(list.length===0){ alert("В папке Wallpapers нет картинок!"); return; }
+    var img = list[Math.floor(Math.random()*list.length)];
+    sh.Run('cmd /c reg add "HKCU\\Control Panel\\Desktop" /v Wallpaper /t REG_SZ /d "'+img+'" /f', 0, false);
+    sh.Run('cmd /c RUNDLL32.EXE user32.dll,UpdatePerUserSystemParameters', 0, false);
+  }
+
+  function showSysInfo(){
+    var wmi = GetObject("winmgmts:\\\\.\\root\\cimv2");
+    var cpus = wmi.ExecQuery("Select * From Win32_Processor");
+    var oss  = wmi.ExecQuery("Select * From Win32_OperatingSystem");
+    var c="", o="", e = new Enumerator(cpus);
+    for(; !e.atEnd(); e.moveNext()) c = e.item().Name + " (" + e.item().NumberOfLogicalProcessors + " поток.)";
+    e = new Enumerator(oss);
+    for(; !e.atEnd(); e.moveNext()) o = e.item().Caption + ", RAM свободно: " + Math.floor(e.item().FreePhysicalMemory/1024) + " МБ";
+    var net = new ActiveXObject("WScript.Network");
+    document.getElementById("sysinfo").innerHTML =
+      "<b>Процессор:</b> " + c + "<br><b>Система:</b> " + o +
+      "<br><b>Компьютер:</b> " + net.ComputerName +
+      "<br><b>Пользователь:</b> " + net.UserName;
+  }
+
   var expr="";
   function calcKey(k){
-    if(k==="="){ try{ expr=eval(expr).toString(); }catch(e){ expr="ошибка"; } }
+    if(k==="="){ try{ expr=eval(expr).toString(); }catch(ex){ expr="ошибка"; } }
     else if(k==="C"){ expr=""; }
     else { expr+=k; }
     document.getElementById("calcdisp").innerHTML=expr||"0";
   }
+
   var quotes=[
     "Программист — это машина по превращению кофе в код.",
     "Работает — не трогай. Золотое правило IT.",
@@ -133,45 +125,41 @@
   function newQuote(){
     document.getElementById("quote").innerHTML="«"+quotes[Math.floor(Math.random()*quotes.length)]+"»";
   }
+
   function saveNote(){
     try{
-      var fso=new ActiveXObject("Scripting.FileSystemObject");
-      var sh=new ActiveXObject("WScript.Shell");
       var f=fso.CreateTextFile(sh.SpecialFolders("MyDocuments")+"\\decorator_note.txt",true);
       f.Write(document.getElementById("note").value);
       f.Close();
       document.getElementById("noteMsg").innerHTML="Сохранено в Документы\\decorator_note.txt";
-    }catch(e){ document.getElementById("noteMsg").innerHTML="Ошибка сохранения"; }
+    }catch(ex){ document.getElementById("noteMsg").innerHTML="Ошибка сохранения"; }
   }
   function loadNote(){
     try{
-      var fso=new ActiveXObject("Scripting.FileSystemObject");
-      var sh=new ActiveXObject("WScript.Shell");
       var p=sh.SpecialFolders("MyDocuments")+"\\decorator_note.txt";
       if(fso.FileExists(p)){
         var f=fso.OpenTextFile(p,1);
         document.getElementById("note").value=f.ReadAll();
         f.Close();
       }
-    }catch(e){}
+    }catch(ex){}
   }
+
   function fakeWeather(){
     var t=[-15,-10,-5,0,5,10,15,20,25], h=["Ясно","Облачно","Дождь","Снег","Гроза"];
-    var d=new Date();
-    var seed=d.getDate()+d.getMonth()*31;
-    var temp=t[seed%t.length], w=h[seed%h.length];
+    var d=new Date(), seed=d.getDate()+d.getMonth()*31;
     document.getElementById("weather").innerHTML=
-      "<b>Погода по настроению системы</b><br>Температура: <b>"+temp+"°C</b><br>"+w+
+      "<b>Погода по настроению системы</b><br>Температура: <b>"+t[seed%t.length]+"°C</b><br>"+h[seed%h.length]+
       "<br><span style='font-size:10px;color:#7fa8cc'>(шутка-генератор, без интернета)</span>";
   }
+
   function setTimer(){
     var m=parseInt(document.getElementById("timerMin").value);
     if(isNaN(m)||m<=0){ document.getElementById("timerMsg").innerHTML="Введи минуты!"; return; }
     document.getElementById("timerMsg").innerHTML="Таймер на "+m+" мин запущен...";
     setTimeout(function(){
       document.getElementById("timerMsg").innerHTML="ВРЕМЯ ВЫШЛО!";
-      try{ var sh=new ActiveXObject("WScript.Shell");
-        sh.Run("cmd /c msg * ВРЕМЯ ВЫШЛО!",0,false); }catch(e){}
+      try{ sh.Run("cmd /c msg * ВРЕМЯ ВЫШЛО!",0,false); }catch(ex){}
     }, m*60*1000);
   }
   window.resizeTo(420,560);
@@ -197,7 +185,6 @@
   <div class="tab" onclick="showTab('sys',this)">Система</div>
 </div>
 
-<!-- ГЛАВНАЯ -->
 <div id="main" class="page active">
   <div class="quote" id="quote"></div>
   <button class="btn" onclick="newQuote()">Другая цитата</button>
@@ -206,27 +193,24 @@
   <div id="noteMsg" style="font-size:11px;color:#9fc8ee;"></div>
 </div>
 
-<!-- ОБОИ -->
 <div id="wall" class="page">
   <p style="font-size:12px;color:#a9cdef;">
     Положите картинки .jpg в папку <b>Документы\Wallpapers</b>
   </p>
-  <button class="btn" onclick="ChangeWallpaper" language="VBScript">Случайные обои</button>
-  <button class="btn" onclick="RunProg 'explorer shell:MyDocumentsFolder'" language="VBScript">Открыть папку Документы</button>
-  <button class="btn" onclick="RunProg 'mspaint'" language="VBScript">Нарисовать обои в Paint</button>
+  <button class="btn" onclick="changeWallpaper()">Случайные обои</button>
+  <button class="btn" onclick="runProg('explorer')">Открыть папку Документы</button>
+  <button class="btn" onclick="runProg('mspaint')">Нарисовать обои в Paint</button>
 </div>
 
-<!-- ИНСТРУМЕНТЫ -->
 <div id="tools" class="page">
-  <button class="btn" onclick="RunProg 'notepad'" language="VBScript">Блокнот</button>
-  <button class="btn" onclick="RunProg 'calc'" language="VBScript">Калькулятор Windows</button>
-  <button class="btn" onclick="RunProg 'cmd'" language="VBScript">Командная строка</button>
-  <button class="btn" onclick="RunProg 'control'" language="VBScript">Панель управления</button>
-  <button class="btn" onclick="RunProg 'taskmgr'" language="VBScript">Диспетчер задач</button>
-  <button class="btn" onclick="RunProg 'cleanmgr'" language="VBScript">Очистка диска</button>
+  <button class="btn" onclick="runProg('notepad')">Блокнот</button>
+  <button class="btn" onclick="runProg('calc')">Калькулятор Windows</button>
+  <button class="btn" onclick="runProg('cmd')">Командная строка</button>
+  <button class="btn" onclick="runProg('control')">Панель управления</button>
+  <button class="btn" onclick="runProg('taskmgr')">Диспетчер задач</button>
+  <button class="btn" onclick="runProg('cleanmgr')">Очистка диска</button>
 </div>
 
-<!-- РАЗВЛЕЧЕНИЯ -->
 <div id="fun" class="page">
   <div id="calcdisp">0</div>
   <div class="calcgrid">
@@ -250,12 +234,11 @@
   <div id="clock2" style="text-align:center;font-size:16px;color:#a9cdef;margin-top:8px;"></div>
 </div>
 
-<!-- СИСТЕМА -->
 <div id="sys" class="page" style="text-align:center;">
-  <button class="btn" onclick="ShowSysInfo" language="VBScript">Показать информацию о ПК</button>
+  <button class="btn" onclick="showSysInfo()">Показать информацию о ПК</button>
   <div class="info" id="sysinfo">Нажмите кнопку выше...</div>
-  <button class="btn" onclick="RunProg 'dxdiag'" language="VBScript">Диагностика DirectX</button>
-  <button class="btn" onclick="RunProg 'winver'" language="VBScript">Версия Windows</button>
+  <button class="btn" onclick="runProg('dxdiag')">Диагностика DirectX</button>
+  <button class="btn" onclick="runProg('winver')">Версия Windows</button>
 </div>
 
 <div class="foot">Win7 Decorator PRO • сделано с любовью для Windows 7</div>
